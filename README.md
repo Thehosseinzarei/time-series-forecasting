@@ -9,7 +9,7 @@ smoothing updates a level, how Holt's method adds a trend, how classical
 decomposition separates trend from seasonality, and how Holt-Winters
 combines all three. Every formula below is exactly what the code computes.
 
-**Portfolio:** https://yavar0011.github.io/
+**Portfolio:** https://thehosseinzarei.github.io/
 
 ## What it does
 
@@ -175,7 +175,7 @@ implemented directly from their defining equations.
 
 **Hossein** — big data, Python automation and SQL reporting; MSc Computer
 Science student in Finland, with a background in financial data.
-Portfolio: https://yavar0011.github.io/
+Portfolio: https://thehosseinzarei.github.io/
 
 ## License
 
