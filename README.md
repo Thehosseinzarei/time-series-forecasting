@@ -177,6 +177,12 @@ implemented directly from their defining equations.
 Science student in Finland, with a background in financial data.
 Portfolio: https://thehosseinzarei.github.io/
 
+## Tests
+
+```bash
+python -m unittest discover -s tests -v   # 9 tests: metrics, baselines, smoothing, decomposition
+```
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

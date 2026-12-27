@@ -43,9 +43,19 @@ def rmse(actual: np.ndarray, predicted: np.ndarray) -> float:
 
 
 def mape(actual: np.ndarray, predicted: np.ndarray) -> float:
-    """Mean absolute percentage error, in percent."""
+    """Mean absolute percentage error, in percent.
+
+    Percentage error is undefined for an actual value of zero, so zero
+    actuals are excluded (rather than silently producing ``inf``). If
+    every actual is zero there is nothing meaningful to average.
+    """
     actual = np.asarray(actual, dtype=float)
-    return float(np.mean(np.abs((actual - np.asarray(predicted)) / actual)) * 100.0)
+    predicted = np.asarray(predicted, dtype=float)
+    nonzero = actual != 0
+    if not nonzero.any():
+        raise ValueError("MAPE is undefined when every actual value is zero.")
+    errors = np.abs((actual[nonzero] - predicted[nonzero]) / actual[nonzero])
+    return float(np.mean(errors) * 100.0)
 
 
 def all_metrics(actual: np.ndarray, predicted: np.ndarray) -> dict:
@@ -66,6 +76,11 @@ def naive_forecast(train: np.ndarray, horizon: int) -> np.ndarray:
 
 def seasonal_naive_forecast(train: np.ndarray, horizon: int, period: int = PERIOD) -> np.ndarray:
     """Repeat the last full season: y_hat[t+h] = y[t+h-period]."""
+    if len(train) < period:
+        raise ValueError(
+            f"Seasonal naive needs at least one full season "
+            f"({period} observations), got {len(train)}."
+        )
     last_season = train[-period:]
     reps = int(np.ceil(horizon / period))
     return np.tile(last_season, reps)[:horizon]
