@@ -32,14 +32,37 @@ PERIOD = 12  # monthly data, yearly seasonality
 # --------------------------------------------------------------------------
 # Metrics
 # --------------------------------------------------------------------------
+def _paired(actual: np.ndarray, predicted: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Actual/predicted as equal-length 1-D float arrays.
+
+    NumPy broadcasting would otherwise compare a length-1 forecast
+    against every actual (or a column vector against a row) and
+    return a plausible-looking but meaningless score, so a shape
+    mismatch is an error, never a silent broadcast.
+    """
+    actual = np.asarray(actual, dtype=float)
+    predicted = np.asarray(predicted, dtype=float)
+    if actual.ndim != 1 or predicted.ndim != 1:
+        raise ValueError("Metrics need 1-D actual and predicted arrays.")
+    if len(actual) != len(predicted):
+        raise ValueError(
+            f"Length mismatch: {len(actual)} actual vs "
+            f"{len(predicted)} predicted values.")
+    if len(actual) == 0:
+        raise ValueError("Metrics are undefined for an empty series.")
+    return actual, predicted
+
+
 def mae(actual: np.ndarray, predicted: np.ndarray) -> float:
     """Mean absolute error."""
-    return float(np.mean(np.abs(np.asarray(actual) - np.asarray(predicted))))
+    actual, predicted = _paired(actual, predicted)
+    return float(np.mean(np.abs(actual - predicted)))
 
 
 def rmse(actual: np.ndarray, predicted: np.ndarray) -> float:
     """Root mean squared error (penalises large errors more than MAE)."""
-    return float(np.sqrt(np.mean((np.asarray(actual) - np.asarray(predicted)) ** 2)))
+    actual, predicted = _paired(actual, predicted)
+    return float(np.sqrt(np.mean((actual - predicted) ** 2)))
 
 
 def mape(actual: np.ndarray, predicted: np.ndarray) -> float:
@@ -49,8 +72,7 @@ def mape(actual: np.ndarray, predicted: np.ndarray) -> float:
     actuals are excluded (rather than silently producing ``inf``). If
     every actual is zero there is nothing meaningful to average.
     """
-    actual = np.asarray(actual, dtype=float)
-    predicted = np.asarray(predicted, dtype=float)
+    actual, predicted = _paired(actual, predicted)
     nonzero = actual != 0
     if not nonzero.any():
         raise ValueError("MAPE is undefined when every actual value is zero.")

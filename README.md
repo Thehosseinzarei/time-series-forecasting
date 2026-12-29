@@ -180,7 +180,7 @@ Portfolio: https://thehosseinzarei.github.io/
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v   # 9 tests: metrics, baselines, smoothing, decomposition
+python -m unittest discover -s tests -v   # 10 tests: metrics (including length-mismatch rejection), baselines, smoothing, decomposition
 ```
 
 ## License

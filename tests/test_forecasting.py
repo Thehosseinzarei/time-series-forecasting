@@ -38,6 +38,19 @@ class TestMetrics(unittest.TestCase):
             mape(np.array([0.0, 0.0]), np.array([1.0, 2.0]))
 
 
+    def test_metrics_reject_length_mismatch_instead_of_broadcasting(self):
+        # NumPy would broadcast the single prediction against all three
+        # actuals and return a believable score for a broken forecast.
+        actual = np.array([10.0, 20.0, 30.0])
+        for metric in (mae, rmse, mape):
+            with self.assertRaises(ValueError):
+                metric(actual, np.array([12.0]))
+            with self.assertRaises(ValueError):
+                metric(actual, np.array([[12.0], [18.0], [30.0]]))
+            with self.assertRaises(ValueError):
+                metric(np.array([]), np.array([]))
+
+
 class TestBaselines(unittest.TestCase):
     def test_naive_repeats_last_value_for_full_horizon(self):
         out = naive_forecast(np.array([1.0, 2.0, 7.0]), horizon=4)
